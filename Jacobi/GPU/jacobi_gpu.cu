@@ -103,15 +103,15 @@ static int jacobi_gpu(const double* A0, int n, double* eig, GpuTime* T)
     int sweeps = 0;
     for (;;) {
         cudaMemset(dsum, 0, sizeof(double));
-        k_offdiag << <blocks_norm, THREADS >> > (dA, n, dsum);
+        k_offdiag <<<blocks_norm, THREADS >>> (dA, n, dsum);
         double off2 = 0.0;
         cudaMemcpy(&off2, dsum, sizeof(double), cudaMemcpyDeviceToHost);
         if (off2 <= EPS * EPS * fro2 || sweeps >= MAX_SWEEPS) break;
 
         for (int step = 0; step < n - 1; step++) {
-            k_angles << <blocks_pairs, THREADS >> > (dA, n, step, dcs);
-            k_cols << <blocks_rot, THREADS >> > (dA, n, step, dcs);
-            k_rows << <blocks_rot, THREADS >> > (dA, n, step, dcs);
+            k_angles <<<blocks_pairs, THREADS >>> (dA, n, step, dcs);
+            k_cols <<<blocks_rot, THREADS >>> (dA, n, step, dcs);
+            k_rows <<<blocks_rot, THREADS >>> (dA, n, step, dcs);
         }
         sweeps++;
     }

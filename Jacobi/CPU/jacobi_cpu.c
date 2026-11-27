@@ -162,6 +162,20 @@ static double sum_sq_of(const double *e, int n)
     return t;
 }
 
+static void print_matrix(const double* A, int n, const char* title)
+{
+    printf("%s (n=%d):\n", title, n);
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            double v = A[(size_t)i * n + j];
+            if (v <= 1e-7) v = fabs(v);
+            printf("%8.3f", v);
+        }
+        printf("\n");
+    }
+    printf("\n");
+}
+
 static int cpu_test(void)
 {
     int ok = 1;
@@ -174,7 +188,11 @@ static int cpu_test(void)
         double *exact = (double *)malloc((size_t)n * sizeof(double));
         make_tridiagonal(n, A);
         tridiagonal_eigenvalues(n, exact);
+        if (si == 0)
+            print_matrix(A, n, "Matrix BEFORE Jacobi rotations");
         int sc = jacobi_cpu(A, n, e);
+        if (si == 0)
+            print_matrix(A, n, "Matrix AFTER Jacobi rotations");
         double dc = max_abs_diff(e, exact, n);
         int good = dc < 1e-9;
         printf("tridiagonal n=%-4d  err=%.2e  sweeps=%d  %s\n",
