@@ -3,7 +3,7 @@
 #include <stdint.h>
 #include <string.h>
 #include <time.h>
-#include "../blake2s.h"
+#include "../../blake2s.h"
 
 static const unsigned long long NOT_FOUND = ~0ULL;
 
@@ -134,8 +134,7 @@ static int cpu_test(void)
                 BruteParams P; make_params(&a, len, plain, &P);
                 unsigned long long rc = brute_cpu(&P, N);
                 int good = (rc == want);
-                printf("%-6s len=%d N=%-9llu \"%s\"  cpu=%llu  %s\n",
-                       names[ai], len, N, plain, rc, good ? "OK" : "FAIL");
+                printf("%-6s len=%d N=%-9llu \"%s\"  cpu=%llu  %s\n", names[ai], len, N, plain, rc, good ? "OK" : "FAIL");
                 ok = ok && good;
             }
         }
@@ -174,8 +173,38 @@ static void cpu_bench(int maxlen)
 }
 
 #ifndef BLAKE2_NO_MAIN
-int main(int argc, char **argv)
+int main(int argc, char** argv)
 {
+    Alphabet a;
+    make_alphabet("alnum", &a);
+
+    const char* my_word = "ibksea";
+    int len = strlen(my_word);
+
+    if (len > 64) {
+        printf("Error >64 bytes\n");
+        return 1;
+    }
+
+    BruteParams P;
+    make_params(&a, len, my_word, &P);
+    char hex[65];
+    blake2s_to_hex(P.target, hex);
+    printf("Based word: \"%s\"\n", my_word);
+    printf("Hash BLAKE2s:  %s\n", hex);
+    printf("Find: %llu variants\n", total_candidates(&a, len));
+    unsigned long long idx = brute_cpu(&P, total_candidates(&a, len));
+
+    if (idx != NOT_FOUND) {
+        char found_str[65];
+        index_to_cstr(&a, len, idx, found_str);
+        printf("Line: \"%s\"\n", found_str);
+        printf("Index: %llu\n", idx);
+    }
+    else {
+        printf("Error.\n");
+    }
+
     int maxlen = (argc > 1) ? atoi(argv[1]) : 8;
     if (maxlen < 4) maxlen = 8;
     cpu_test();

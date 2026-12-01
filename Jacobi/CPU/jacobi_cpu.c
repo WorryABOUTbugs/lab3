@@ -108,8 +108,7 @@ static int jacobi_cpu(double *A, int n, double *eig)
         for (int p = 0; p < n - 1; p++) {
             for (int q = p + 1; q < n; q++) {
                 double c, s;
-                jacobi_angle(A[(size_t)p * n + p], A[(size_t)q * n + q],
-                             A[(size_t)p * n + q], &c, &s);
+                jacobi_angle(A[(size_t)p * n + p], A[(size_t)q * n + q], A[(size_t)p * n + q], &c, &s);
                 if (s == 0.0) continue;
                 for (int i = 0; i < n; i++) {
                     double aip = A[(size_t)i * n + p], aiq = A[(size_t)i * n + q];
@@ -168,7 +167,7 @@ static void print_matrix(const double* A, int n, const char* title)
     for (int i = 0; i < n; i++) {
         for (int j = 0; j < n; j++) {
             double v = A[(size_t)i * n + j];
-            if (v <= 1e-7) v = fabs(v);
+            if (fabs(v) < 1e-7) v = 0.0;
             printf("%8.3f", v);
         }
         printf("\n");
@@ -195,8 +194,7 @@ static int cpu_test(void)
             print_matrix(A, n, "Matrix AFTER Jacobi rotations");
         double dc = max_abs_diff(e, exact, n);
         int good = dc < 1e-9;
-        printf("tridiagonal n=%-4d  err=%.2e  sweeps=%d  %s\n",
-               n, dc, sc, good ? "OK" : "FAIL");
+        printf("tridiagonal n=%-4d  err=%.2e  sweeps=%d  %s\n", n, dc, sc, good ? "OK" : "FAIL");
         ok = ok && good;
         free(A); free(e); free(exact);
     }
